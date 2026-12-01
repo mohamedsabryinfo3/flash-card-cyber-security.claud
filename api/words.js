@@ -56,6 +56,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'method not allowed' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'خطأ في الخادم أو قاعدة البيانات' });
+    return res.status(500).json({ error: 'خطأ في الخادم أو قاعدة البيانات', detail: String(e.message || e) });
   }
 }
