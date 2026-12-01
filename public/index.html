@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فلاش كارد الأمن السيبراني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--surf:#fff;--tx:#10202f;--mut:#5b6b7b;--acc:#0a8f6a;--acc2:#0b5fa5;--bd:#d8e1ea;--front:#ffffff;--back:#e6f6f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1219;--surf:#131d27;--tx:#e6eef6;--mut:#8ea0b2;--acc:#2fd5a0;--acc2:#5ab0ff;--bd:#25323f;--front:#16222d;--back:#10302a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.panel{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;flex:1 1 180px;min-width:0}
+textarea{width:100%;min-height:110px;resize:vertical;margin-top:8px;direction:ltr;text-align:left}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--acc);color:#04130e;font-weight:700}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:600}
+details summary{cursor:pointer;font-weight:700;color:var(--acc2);margin-top:10px}
+.hint{color:var(--mut);font-size:.88rem;margin:6px 0 0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar input{flex:2 1 220px}
+.count{color:var(--mut);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.cell{position:relative;height:150px;perspective:900px}
+.card{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d;cursor:pointer;border-radius:14px}
+.cell.flipped .card{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;overflow:hidden;word-break:break-word}
+.front{background:var(--front);direction:ltr;font-weight:700;font-size:1.2rem;color:var(--acc2)}
+.back{background:var(--back);transform:rotateY(180deg);font-size:1.3rem;font-weight:700;color:var(--acc)}
+.cell:hover .card{box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.x,.spk{position:absolute;top:6px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;background:var(--surf);color:var(--mut);border:1px solid var(--bd);font-size:.9rem;line-height:1}
+.x{left:6px;opacity:.55}.spk{right:6px}
+.x:hover{color:#d33;opacity:1}
+.more{display:block;margin:20px auto 0}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+#msg{min-height:1.4em;margin-top:8px;font-size:.92rem;color:var(--acc)}
+#msg.err{color:#d33}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ فلاش كارد الأمن السيبراني</h1>
+  <p class="sub">مرّر الماوس لتسمع النطق، واضغط على الكارد لتشوف الترجمة.</p>
+
+  <div class="panel">
+    <div class="row">
+      <input id="en" placeholder="الكلمة بالإنجليزي (Firewall)" dir="ltr" autocomplete="off">
+      <input id="ar" placeholder="الترجمة بالعربي (جدار الحماية)" autocomplete="off">
+      <button id="add">إضافة</button>
+    </div>
+    <details>
+      <summary>إضافة عدد كبير مرة واحدة</summary>
+      <textarea id="bulk" placeholder="Firewall - جدار الحماية&#10;Malware, برمجية خبيثة&#10;Phishing = التصيّد الاحتيالي"></textarea>
+      <p class="hint">كل سطر = كلمة. افصل بين الإنجليزي والعربي بـ ( - ) أو ( , ) أو ( = ) أو ( | ) أو Tab، ويمكنك لصقها مباشرة من Excel أو Google Sheets. الكلمات المكررة تُتجاهل تلقائيًا.</p>
+      <button id="addBulk" style="margin-top:8px">إضافة الكل</button>
+    </details>
+    <div class="row" style="margin-top:10px"><input id="key" type="password" placeholder="مفتاح الأدمن (مطلوب للإضافة والحذف فقط)" autocomplete="off"></div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="🔍 ابحث بالإنجليزي أو العربي">
+    <button class="sec" id="shuffle">🔀 خلط</button>
+    <button class="sec" id="reset">⬇ تحميل كلمات افتراضية</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <button class="sec more" id="more" hidden>عرض المزيد</button>
+</div>
+
+<script>
+const KEY='cyberFlashcards.v1', PAGE=60;
+const DEFAULTS=`Firewall - جدار الحماية
+Malware - برمجية خبيثة
+Phishing - التصيّد الاحتيالي
+Encryption - التشفير
+Decryption - فك التشفير
+Vulnerability - ثغرة أمنية
+Exploit - استغلال الثغرة
+Ransomware - فيروس الفدية
+Authentication - المصادقة
+Authorization - التفويض
+Penetration Testing - اختبار الاختراق
+Brute Force - هجوم القوة الغاشمة
+Botnet - شبكة الروبوتات
+Spyware - برامج التجسس
+Trojan - حصان طروادة
+Zero-Day - ثغرة اليوم الصفري
+Social Engineering - الهندسة الاجتماعية
+DDoS - هجوم حجب الخدمة الموزع
+Backdoor - باب خلفي
+Two-Factor Authentication - المصادقة الثنائية`;
+
+let words=[], shown=PAGE, query='';
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function parse(text){
+  const out=[];
+  text.split(/\r?\n/).forEach(line=>{
+    line=line.trim(); if(!line) return;
+    const m=line.match(/^(.*?)\s*(?:\t|\||=|،|,|:| [-–—] )\s*(.+)$/);
+    if(m && m[1].trim() && m[2].trim()) out.push({en:m[1].trim(),ar:m[2].trim()});
+  });
+  return out;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(words))}catch(e){}}
+const kget=()=>{try{return localStorage.getItem('cyberAdminKey')||''}catch(e){return ''}};
+const sig=a=>a.map(w=>w.id).sort().join();
+async function api(method,body,qs){
+  const r=await fetch('/api/words'+(qs||''),{method,headers:{'Content-Type':'application/json','x-admin-key':kget()},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||('خطأ '+r.status));
+  return d;
+}
+async function load(quiet){
+  try{
+    const d=await api('GET');
+    if(quiet && sig(d.words)===sig(words)) return;
+    words=d.words; save();
+  }catch(e){
+    if(quiet) return;
+    try{const c=JSON.parse(localStorage.getItem(KEY)||'[]'); if(c.length) words=c}catch(_){}
+    say('تعذر الاتصال بقاعدة البيانات، يتم عرض نسخة محفوظة',true);
+  }
+  render();
+}
+function say(msg,err){const m=$('msg');m.textContent=msg;m.className=err?'err':'';}
+async function addMany(list){
+  try{
+    const d=await api('POST',{words:list});
+    await load(true); shown=Math.max(shown,PAGE); render();
+    say(`تمت إضافة ${d.inserted} كلمة`+(d.skipped?` وتم تجاهل ${d.skipped} مكررة`:''), d.inserted===0);
+    return d.inserted;
+  }catch(e){say(e.message,true);return 0}
+}
+
+let speakTimer=null;
+function speak(t){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='en-US'; u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('en'));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const canHover=window.matchMedia('(hover:hover)').matches;
+
+function render(){
+  const grid=$('grid'); grid.textContent='';
+  const q=query.trim().toLowerCase();
+  const list=q?words.filter(w=>w.en.toLowerCase().includes(q)||w.ar.includes(q)):words;
+  $('count').textContent=`${list.length} كلمة`;
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent='لا توجد كلمات مطابقة';grid.append(d);$('more').hidden=true;return}
+  const frag=document.createDocumentFragment();
+  list.slice(0,shown).forEach(w=>{
+    const cell=document.createElement('div'); cell.className='cell';
+    const card=document.createElement('div'); card.className='card'; card.tabIndex=0;
+    const f=document.createElement('div'); f.className='face front'; f.textContent=w.en;
+    const b=document.createElement('div'); b.className='face back'; b.textContent=w.ar;
+    card.append(f,b);
+    const spk=document.createElement('button'); spk.className='spk'; spk.textContent='🔊'; spk.title='نطق'; spk.setAttribute('aria-label','نطق');
+    const x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.title='حذف'; x.setAttribute('aria-label','حذف');
+    spk.onclick=e=>{e.stopPropagation();speak(w.en)};
+    x.onclick=async e=>{e.stopPropagation();try{await api('DELETE',null,'?id='+w.id);await load(true)}catch(err){say(err.message,true)}};
+    const flip=()=>{const was=cell.classList.contains('flipped');cell.classList.toggle('flipped');if(!canHover&&!was)speak(w.en)};
+    card.onclick=flip;
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+    if(canHover){
+      cell.addEventListener('mouseenter',()=>{clearTimeout(speakTimer);speakTimer=setTimeout(()=>speak(w.en),250)});
+      cell.addEventListener('mouseleave',()=>clearTimeout(speakTimer));
+    }
+    cell.append(card,spk,x); frag.append(cell);
+  });
+  grid.append(frag);
+  $('more').hidden=list.length<=shown;
+}
+
+$('add').onclick=async()=>{
+  const en=$('en').value.trim(), ar=$('ar').value.trim();
+  if(!en||!ar){say('اكتب الكلمة والترجمة الأول',true);return}
+  if(await addMany([{en,ar}])){$('en').value='';$('ar').value='';$('en').focus()}
+};
+[$('en'),$('ar')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()}));
+$('addBulk').onclick=async()=>{
+  const list=parse($('bulk').value);
+  if(!list.length){say('مفيش أسطر صالحة. تأكد من الفاصل بين الكلمة وترجمتها',true);return}
+  if(await addMany(list)) $('bulk').value='';
+};
+$('q').oninput=e=>{query=e.target.value;shown=PAGE;render()};
+$('more').onclick=()=>{shown+=PAGE;render()};
+$('shuffle').onclick=()=>{
+  for(let i=words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]]}
+  render();
+};
+$('reset').onclick=()=>addMany(parse(DEFAULTS));
+$('key').value=kget();
+$('key').oninput=e=>{try{localStorage.setItem('cyberAdminKey',e.target.value.trim())}catch(_){}};
+setInterval(()=>{if(!document.hidden)load(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
+if('speechSynthesis' in window) speechSynthesis.getVoices();
+load();
+</script>
+</body>
+</html>
